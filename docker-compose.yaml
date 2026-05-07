@@ -1,4 +1,4 @@
-version: '3.6'
+version: "3.6"
 
 services:
   app:
@@ -11,31 +11,16 @@ services:
     ports:
       - 3000:3000
     depends_on:
-      - postgres
+      - redis
     volumes:
       - ./src:/app/src
-  
-  postgres:
-    image: postgres
-    restart: always
-    container_name: postgres
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=lero-lero
-    volumes:
-      - ./pgdata:/var/lib/postgresql/data
-    ports:
-      - 5432:5432
 
-  pgadmin:
-    image: dpage/pgadmin4
+  redis:
+    image: redis
     restart: always
-    container_name: pgadmin
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
-      - PGADMIN_DEFAULT_PASSWORD=password
+    container_name: redis
     ports:
-      - 5050:80
-    depends_on:
-      - postgres
+      - 6379:6379
+    command: redis-server --requirepass securitypass333 --appendonly yes
+    volumes:
+      - ./redis_data:/data
