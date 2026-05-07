@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { AppendTalkInput } from "./dto/append-talk.dto";
 
 export async function handleListHistory(
 	request: FastifyRequest,
@@ -19,7 +20,7 @@ export async function handleListHistory(
 export async function handleAppendTalk(
 	request: FastifyRequest<{
 		Params: { chatId: string };
-		Body: { userPrompt: string; assistantResponse: string };
+		Body: AppendTalkInput;
 	}>,
 	reply: FastifyReply,
 ) {
