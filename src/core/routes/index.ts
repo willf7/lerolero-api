@@ -1,8 +1,8 @@
-import { Router } from "express";
-import aiRouter from "./../../modules/ai/ai.routes";
+import type { FastifyInstance } from "fastify";
+import { aiRoutes } from "../../modules/ai/ai.route";
+import { userHistoryRoute } from "../../modules/history/user-history.route";
 
-const router = Router();
-
-router.use("/ai", aiRouter);
-
-export default router;
+export default async function routes(fastify: FastifyInstance): Promise<void> {
+	fastify.register(aiRoutes, { prefix: "/ai" });
+	fastify.register(userHistoryRoute);
+}
