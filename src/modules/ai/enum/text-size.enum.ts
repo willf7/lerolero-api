@@ -1,5 +1,5 @@
 export enum TextSizeEnum {
-    SMALL = "curto",
-    MEDIUM = "médio",
-    LARGE = "grande"
+	SHORT = "SHORT",
+	MEDIUM = "MEDIUM",
+	LONG = "LONG",
 }
