@@ -17,7 +17,15 @@ const providerStrategies: Partial<
 
 export class AiService {
 	public async generateLeroLero(dto: GenerateLeroLeroInput): Promise<string> {
-		const prompt = buildPrompt(dto.message, dto.textSize, dto.aiRole);
+		const prompt = buildPrompt(
+			dto.message,
+			dto.textSize,
+			dto.role,
+			dto.secondaryRole,
+			dto.delusion,
+			dto.mood,
+		);
+
 		const provider = this.getProvider(dto.aiProvider);
 
 		return provider.generate(prompt);
