@@ -1,25 +1,46 @@
-import { GoogleGenAI } from "@google/genai";
+import { buildPrompt } from "./ai.prompt-builder";
 import type { GenerateLeroLeroInput } from "./dto/generate-lero-lero.dto";
+import { ProvidersEnum } from "./enum/providers.enum";
+import type { AiProviderContract } from "./providers/contracts/ai-provider.contract";
+import { GeminiProvider } from "./providers/gemini.provider";
+import { GroqProvider } from "./providers/groq.provider";
 
-export const aiService = {
-	async generateLeroLero({ message }: GenerateLeroLeroInput) {
-		const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-		
-		if (!ai) {
-			throw new Error("Something went wrong, please try again later.");
+const providerInstances: Partial<Record<ProvidersEnum, AiProviderContract>> =
+	{};
+
+const providerStrategies: Partial<
+	Record<ProvidersEnum, () => AiProviderContract>
+> = {
+	[ProvidersEnum.GEMINI]: () => new GeminiProvider(),
+	[ProvidersEnum.GROQ]: () => new GroqProvider(),
+};
+
+export class AiService {
+	public async generateLeroLero(dto: GenerateLeroLeroInput): Promise<string> {
+		const prompt = buildPrompt(dto.message, dto.textSize, dto.aiRole);
+		const provider = this.getProvider(dto.aiProvider);
+
+		return provider.generate(prompt);
+	}
+
+	private getProvider(provider: ProvidersEnum): AiProviderContract {
+		const existingProvider = providerInstances[provider];
+
+		if (existingProvider) {
+			return existingProvider;
 		}
 
-        const prompt = `Você é um gerador de lero-lero brasileiro: produza um texto longo, engraçado e aparentemente profundo que, apesar do tom articulado, não traga conteúdo factual verificável nem conclusões concretas sobre: ${message}; priorize prolixidade elegante, redundâncias criativas e rodeios retóricos; use analogias exageradas, jargões pomposos e perguntas retóricas; introduza digressões, paradoxos leves, tautologias e contradições sutis que soem inteligentes; evite números, dados, nomes reais e instruções práticas; não defina nada com precisão e não resolva problema algum; mantenha tom leve e irônico, como quem diz “muito, mas nada”; escreva em português do Brasil, 2 a 4 parágrafos, cada um com 5 a 9 frases, incluindo pelo menos uma frase longa por parágrafo; encerre com uma ‘conclusão’ que reformula o começo sem acrescentar nada.`;
-		const resp = await ai.models.generateContent({
-			model: "gemini-2.5-flash",
-			contents: [
-				{
-					role: "user",
-					parts: [{ text: prompt }],
-				},
-			],
-		});
-		
-		return resp.text;
-	},
-};
+		const strategy = providerStrategies[provider];
+
+		if (!strategy) {
+			throw new Error(`Unsupported AI provider: ${provider}`);
+		}
+
+		const newProvider = strategy();
+		providerInstances[provider] = newProvider;
+
+		return newProvider;
+	}
+}
+
+export const aiService = new AiService();
