@@ -1,17 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
+import { env } from "../../../shared/config/env";
 import type { AiProviderContract } from "./contracts/ai-provider.contract";
 
 export class GeminiProvider implements AiProviderContract {
 	private client: GoogleGenAI;
 
 	constructor() {
-		const apiKey = process.env.GEMINI_API_KEY;
-
-		if (!apiKey) {
-			throw new Error("GEMINI_API_KEY environment variable is not set");
-		}
-
-		this.client = new GoogleGenAI({ apiKey });
+		this.client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 	}
 
 	async generate(prompt: string): Promise<string> {
